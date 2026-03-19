@@ -33,137 +33,175 @@ export default function Relatorios() {
   );
 
   return (
-    <div className="flex bg-purple-50 min-h-screen w-full">
-      <Sidebar />
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          style: {
-            background: "#1e1b4b",
-            color: "#e9d5ff",
-            border: "1px solid #4c1d95",
-          },
-        }}
+    <>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet"
       />
+      <div style={{ display: "flex", minHeight: "100vh", background: "#fdf7fa", fontFamily: "'Outfit', sans-serif" }}>
+        <Sidebar />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "#fff",
+              color: "#3d1025",
+              border: "1px solid #f0dae7",
+              fontFamily: "'Outfit', sans-serif",
+              fontSize: "13px",
+              borderRadius: "10px",
+            },
+          }}
+        />
 
-      <main className="flex-1 p-8">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8 no-print">
-          <div>
-            <h1 className="text-3xl font-bold text-purple-900">Relatórios</h1>
-            <p className="text-purple-400 text-sm mt-1">
-              Histórico detalhado de vendas realizadas
-            </p>
-          </div>
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-semibold py-2.5 px-5 rounded-xl shadow-md shadow-violet-500/20 transition"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
-              />
-            </svg>
-            Imprimir Relatório
-          </button>
-        </div>
+        <main style={{ flex: 1, padding: "40px 36px" }}>
 
-        {/* Tabela */}
-        <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-          <table className="min-w-full divide-y divide-purple-100">
-            <thead className="bg-purple-50">
-              <tr>
-                {["Data e Hora", "Cliente", "Valor da Venda"].map((col, i) => (
-                  <th
-                    key={col}
-                    className={`px-6 py-4 text-xs font-bold text-purple-400 uppercase tracking-wider ${i === 2 ? "text-right" : "text-left"}`}
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {loading ? (
-                <tr>
-                  <td colSpan="3" className="px-6 py-10 text-center">
-                    <div className="flex items-center justify-center gap-2 text-purple-400 text-sm">
-                      <div className="w-4 h-4 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
-                      Carregando dados...
-                    </div>
-                  </td>
-                </tr>
-              ) : vendas.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="3"
-                    className="px-6 py-10 text-center text-purple-300 text-sm"
-                  >
-                    Nenhuma venda encontrada no período.
-                  </td>
-                </tr>
-              ) : (
-                vendas.map((venda) => (
-                  <tr
-                    key={venda.id}
-                    className="hover:bg-purple-50/50 transition duration-150"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-purple-400">
-                      {new Date(venda.created_at).toLocaleString("pt-BR")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-purple-900">
-                      {venda.clientes?.nome || "Cliente não identificado"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-emerald-600">
-                      {parseFloat(venda.valor_total).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Total */}
-        {!loading && vendas.length > 0 && (
-          <div className="mt-5 flex justify-end">
-            <div className="bg-white rounded-2xl border border-purple-100 shadow-sm px-6 py-4 text-right">
-              <p className="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1">
-                Total acumulado
+          {/* Header */}
+          <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "32px" }}>
+            <div>
+              <p style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.2em", color: "#b74d7f", textTransform: "uppercase", opacity: 0.7, marginBottom: "6px" }}>
+                Análise
               </p>
-              <p className="text-2xl font-black text-purple-900">
-                {totalAcumulado.toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                })}
+              <h1 style={{ fontSize: "22px", fontWeight: 600, color: "#3d1025", letterSpacing: "-0.3px", margin: 0 }}>
+                Relatórios
+              </h1>
+              <p style={{ fontSize: "13px", color: "#c8a0b4", marginTop: "4px" }}>
+                Histórico detalhado de vendas realizadas
               </p>
             </div>
+            <button
+              onClick={() => window.print()}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#b74d7f",
+                color: "#fff",
+                border: "none",
+                borderRadius: "10px",
+                padding: "10px 18px",
+                fontSize: "13px",
+                fontWeight: 500,
+                fontFamily: "'Outfit', sans-serif",
+                cursor: "pointer",
+                transition: "background 0.15s",
+                letterSpacing: "0.01em",
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#a03d6e"}
+              onMouseLeave={(e) => e.currentTarget.style.background = "#b74d7f"}
+            >
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Imprimir Relatório
+            </button>
           </div>
-        )}
-      </main>
 
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        @media print {
-          .no-print, aside { display: none !important; }
-          main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
-          .bg-purple-50 { background: white !important; }
-        }
-      `,
-        }}
-      />
-    </div>
+          {/* Tabela */}
+          <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #f0dae7", overflow: "hidden" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid #f0dae7" }}>
+                  {["Data e Hora", "Cliente", "Valor da Venda"].map((col, i) => (
+                    <th
+                      key={col}
+                      style={{
+                        padding: "14px 20px",
+                        fontSize: "9px",
+                        fontWeight: 600,
+                        color: "#c8a0b4",
+                        letterSpacing: "0.18em",
+                        textTransform: "uppercase",
+                        textAlign: i === 2 ? "right" : "left",
+                        background: "#fdf7fa",
+                      }}
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="3" style={{ padding: "40px", textAlign: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", color: "#c8a0b4", fontSize: "13px" }}>
+                        <div style={{
+                          width: "14px", height: "14px",
+                          border: "2px solid #f0dae7",
+                          borderTop: "2px solid #b74d7f",
+                          borderRadius: "50%",
+                          animation: "spin 0.8s linear infinite",
+                        }} />
+                        Carregando dados...
+                      </div>
+                    </td>
+                  </tr>
+                ) : vendas.length === 0 ? (
+                  <tr>
+                    <td colSpan="3" style={{ padding: "40px", textAlign: "center", fontSize: "13px", color: "#c8a0b4" }}>
+                      Nenhuma venda encontrada no período.
+                    </td>
+                  </tr>
+                ) : (
+                  vendas.map((venda, idx) => (
+                    <tr
+                      key={venda.id}
+                      style={{
+                        borderBottom: idx < vendas.length - 1 ? "1px solid #fdf0f6" : "none",
+                        transition: "background 0.12s",
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = "#fdf7fa"}
+                      onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                    >
+                      <td style={{ padding: "14px 20px", fontSize: "13px", color: "#c8a0b4", whiteSpace: "nowrap" }}>
+                        {new Date(venda.created_at).toLocaleString("pt-BR")}
+                      </td>
+                      <td style={{ padding: "14px 20px", fontSize: "13px", fontWeight: 500, color: "#3d1025", whiteSpace: "nowrap" }}>
+                        {venda.clientes?.nome || "Cliente não identificado"}
+                      </td>
+                      <td style={{ padding: "14px 20px", fontSize: "13px", fontWeight: 600, color: "#2d7a5a", textAlign: "right", whiteSpace: "nowrap" }}>
+                        {parseFloat(venda.valor_total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Total acumulado */}
+          {!loading && vendas.length > 0 && (
+            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+              <div style={{
+                background: "#fff",
+                borderRadius: "14px",
+                border: "1px solid #f0dae7",
+                borderLeft: "3px solid #4caf85",
+                padding: "18px 24px",
+                textAlign: "right",
+                minWidth: "220px",
+              }}>
+                <p style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.18em", color: "#c8a0b4", textTransform: "uppercase", marginBottom: "6px" }}>
+                  Total acumulado
+                </p>
+                <p style={{ fontSize: "22px", fontWeight: 600, color: "#2d7a5a", letterSpacing: "-0.4px", margin: 0 }}>
+                  {totalAcumulado.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                </p>
+              </div>
+            </div>
+          )}
+        </main>
+
+        <style dangerouslySetInnerHTML={{ __html: `
+          @keyframes spin { to { transform: rotate(360deg); } }
+          @media print {
+            .no-print, aside { display: none !important; }
+            main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            body { background: white !important; }
+          }
+        ` }} />
+      </div>
+    </>
   );
 }

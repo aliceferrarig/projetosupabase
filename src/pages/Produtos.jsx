@@ -69,7 +69,6 @@ export default function Produtos() {
         preco: parseFloat(novoProduto.preco),
         estoque: parseInt(novoProduto.estoque, 10),
       };
-
       if (produtoEditandoId) {
         const { error } = await supabase
           .from("produtos")
@@ -78,13 +77,10 @@ export default function Produtos() {
         if (error) throw error;
         toast.success("Produto atualizado com sucesso!");
       } else {
-        const { error } = await supabase
-          .from("produtos")
-          .insert([dadosParaSalvar]);
+        const { error } = await supabase.from("produtos").insert([dadosParaSalvar]);
         if (error) throw error;
         toast.success("Novo produto cadastrado!");
       }
-
       setIsModalOpen(false);
       buscarProdutos();
     } catch (error) {
@@ -95,28 +91,21 @@ export default function Produtos() {
     }
   };
 
-  // ✅ FIX: Usando async/await dentro do Swal corretamente
-  // O .then() com async pode silenciar erros — agora está tratado com try/catch explícito
   const handleExcluirProduto = async (id) => {
     const result = await Swal.fire({
       title: "Tem certeza?",
       text: "Essa ação não poderá ser desfeita!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#7c3aed",
-      cancelButtonColor: "#6b7280",
+      confirmButtonColor: "#b74d7f",
+      cancelButtonColor: "#c8a0b4",
       confirmButtonText: "Sim, excluir!",
       cancelButtonText: "Cancelar",
     });
-
-    // Só executa se o usuário confirmou
     if (!result.isConfirmed) return;
-
     try {
       const { error } = await supabase.from("produtos").delete().eq("id", id);
-
       if (error) throw error;
-
       toast.success("Produto excluído com sucesso!");
       buscarProdutos();
     } catch (error) {
@@ -129,307 +118,387 @@ export default function Produtos() {
     produto.nome.toLowerCase().includes(termoBusca.toLowerCase()),
   );
 
+  const inputStyle = {
+    width: "100%",
+    border: "1px solid #f0dae7",
+    borderRadius: "10px",
+    padding: "10px 14px",
+    fontSize: "13px",
+    color: "#3d1025",
+    fontFamily: "'Outfit', sans-serif",
+    outline: "none",
+    background: "#fff",
+    transition: "border 0.15s, box-shadow 0.15s",
+    boxSizing: "border-box",
+  };
+
+  const labelStyle = {
+    display: "block",
+    fontSize: "9px",
+    fontWeight: 600,
+    color: "#c8a0b4",
+    letterSpacing: "0.18em",
+    textTransform: "uppercase",
+    marginBottom: "6px",
+  };
+
   return (
-    <div className="flex bg-purple-50 min-h-screen w-full">
-      <Sidebar />
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          style: {
-            background: "#1e1b4b",
-            color: "#e9d5ff",
-            border: "1px solid #4c1d95",
-          },
-        }}
+    <>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet"
       />
+      <div style={{ display: "flex", minHeight: "100vh", background: "#fdf7fa", fontFamily: "'Outfit', sans-serif" }}>
+        <Sidebar />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "#fff",
+              color: "#3d1025",
+              border: "1px solid #f0dae7",
+              fontFamily: "'Outfit', sans-serif",
+              fontSize: "13px",
+              borderRadius: "10px",
+            },
+          }}
+        />
 
-      <main className="flex-1 p-8">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-purple-900">
-              Gerenciar Produtos
-            </h1>
-            <p className="text-purple-400 text-sm mt-1">
-              Cadastre, edite e remova produtos do estoque
-            </p>
-          </div>
-          <button
-            onClick={handleAbrirModalNovo}
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-semibold py-2.5 px-5 rounded-xl shadow-md shadow-violet-500/20 transition duration-150"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+        <main style={{ flex: 1, padding: "40px 36px" }}>
+
+          {/* Header */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "32px" }}>
+            <div>
+              <p style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.2em", color: "#b74d7f", textTransform: "uppercase", opacity: 0.7, marginBottom: "6px" }}>
+                Estoque
+              </p>
+              <h1 style={{ fontSize: "22px", fontWeight: 600, color: "#3d1025", letterSpacing: "-0.3px", margin: 0 }}>
+                Produtos
+              </h1>
+              <p style={{ fontSize: "13px", color: "#c8a0b4", marginTop: "4px" }}>
+                Cadastre, edite e remova produtos do estoque
+              </p>
+            </div>
+            <button
+              onClick={handleAbrirModalNovo}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#b74d7f",
+                color: "#fff",
+                border: "none",
+                borderRadius: "10px",
+                padding: "10px 18px",
+                fontSize: "13px",
+                fontWeight: 500,
+                fontFamily: "'Outfit', sans-serif",
+                cursor: "pointer",
+                transition: "background 0.15s",
+                letterSpacing: "0.01em",
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#a03d6e"}
+              onMouseLeave={(e) => e.currentTarget.style.background = "#b74d7f"}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            Novo Produto
-          </button>
-        </div>
-
-        {erro && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm">
-            {erro}
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Novo Produto
+            </button>
           </div>
-        )}
 
-        {/* Barra de Pesquisa */}
-        <div className="mb-5">
-          <div className="relative w-full max-w-md">
-            <input
-              type="text"
-              placeholder="Pesquisar produto pelo nome..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-purple-200 rounded-xl text-sm text-purple-900
-                placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400 transition"
-              value={termoBusca}
-              onChange={(e) => setTermoBusca(e.target.value)}
-            />
-            <svg
-              className="w-4 h-4 text-purple-400 absolute left-3 top-3"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          {/* Erro */}
+          {erro && (
+            <div style={{
+              marginBottom: "16px",
+              padding: "12px 14px",
+              background: "rgba(220,80,80,0.06)",
+              border: "1px solid rgba(220,80,80,0.2)",
+              borderRadius: "10px",
+              fontSize: "13px",
+              color: "#c0404a",
+            }}>
+              {erro}
+            </div>
+          )}
+
+          {/* Busca */}
+          <div style={{ marginBottom: "20px" }}>
+            <div style={{ position: "relative", maxWidth: "380px" }}>
+              <svg
+                style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#c8a0b4" }}
+                width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Pesquisar pelo nome..."
+                style={{ ...inputStyle, paddingLeft: "36px" }}
+                value={termoBusca}
+                onChange={(e) => setTermoBusca(e.target.value)}
+                onFocus={(e) => { e.target.style.border = "1px solid #b74d7f"; e.target.style.boxShadow = "0 0 0 3px rgba(183,77,127,0.08)"; }}
+                onBlur={(e) => { e.target.style.border = "1px solid #f0dae7"; e.target.style.boxShadow = "none"; }}
               />
-            </svg>
+            </div>
           </div>
-        </div>
 
-        {/* Tabela */}
-        <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-          <table className="min-w-full divide-y divide-purple-100">
-            <thead className="bg-purple-50">
-              <tr>
-                {["Nome", "Categoria", "Preço", "Estoque", "Ações"].map(
-                  (col, i) => (
+          {/* Tabela */}
+          <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #f0dae7", overflow: "hidden" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid #f0dae7" }}>
+                  {["Nome", "Categoria", "Preço", "Estoque", "Ações"].map((col, i) => (
                     <th
                       key={col}
-                      className={`px-6 py-4 text-xs font-bold text-purple-400 uppercase tracking-wider ${i === 4 ? "text-right" : "text-left"}`}
+                      style={{
+                        padding: "14px 20px",
+                        fontSize: "9px",
+                        fontWeight: 600,
+                        color: "#c8a0b4",
+                        letterSpacing: "0.18em",
+                        textTransform: "uppercase",
+                        textAlign: i === 4 ? "right" : "left",
+                        background: "#fdf7fa",
+                      }}
                     >
                       {col}
                     </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-
-            <tbody className="bg-white divide-y divide-purple-50">
-              {loading ? (
-                <tr>
-                  <td colSpan="5" className="px-6 py-10 text-center">
-                    <div className="flex items-center justify-center gap-2 text-purple-400 text-sm">
-                      <div className="w-4 h-4 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
-                      Carregando produtos...
-                    </div>
-                  </td>
+                  ))}
                 </tr>
-              ) : produtosFiltrados.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="5"
-                    className="px-6 py-10 text-center text-purple-300 text-sm"
-                  >
-                    {termoBusca
-                      ? "Nenhum produto encontrado com esse nome."
-                      : "Nenhum produto cadastrado no momento."}
-                  </td>
-                </tr>
-              ) : (
-                produtosFiltrados.map((produto) => (
-                  <tr
-                    key={produto.id}
-                    className="hover:bg-purple-50/50 transition duration-150"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-purple-900">
-                      {produto.nome}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-purple-400">
-                      {produto.categoria}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-purple-700">
-                      {Number(produto.preco).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span
-                        className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
-                        ${
-                          produto.estoque > 10
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {produto.estoque} un
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button
-                        onClick={() => handleAbrirModalEditar(produto)}
-                        className="text-violet-500 hover:text-violet-700 mr-4 transition font-semibold"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => handleExcluirProduto(produto.id)}
-                        className="text-rose-400 hover:text-rose-600 transition font-semibold"
-                      >
-                        Excluir
-                      </button>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" style={{ padding: "40px", textAlign: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", color: "#c8a0b4", fontSize: "13px" }}>
+                        <div style={{
+                          width: "14px", height: "14px",
+                          border: "2px solid #f0dae7",
+                          borderTop: "2px solid #b74d7f",
+                          borderRadius: "50%",
+                          animation: "spin 0.8s linear infinite",
+                        }} />
+                        Carregando produtos...
+                      </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-purple-950/60 backdrop-blur-sm flex justify-center items-center z-50">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 border border-purple-100">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between p-6 border-b border-purple-100">
-              <h2 className="text-xl font-bold text-purple-900">
-                {produtoEditandoId ? "Editar Produto" : "Cadastrar Produto"}
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-purple-300 hover:text-purple-500 transition"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <form onSubmit={handleSalvarProduto} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1.5">
-                  Nome do Produto
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full border border-purple-200 rounded-xl px-4 py-2.5 text-sm text-purple-900
-                    focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400 transition"
-                  value={novoProduto.nome}
-                  onChange={(e) =>
-                    setNovoProduto({ ...novoProduto, nome: e.target.value })
-                  }
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1.5">
-                  Categoria
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full border border-purple-200 rounded-xl px-4 py-2.5 text-sm text-purple-900
-                    focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400 transition"
-                  value={novoProduto.categoria}
-                  onChange={(e) =>
-                    setNovoProduto({
-                      ...novoProduto,
-                      categoria: e.target.value,
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="block text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1.5">
-                    Preço (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    required
-                    className="w-full border border-purple-200 rounded-xl px-4 py-2.5 text-sm text-purple-900
-                      focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400 transition"
-                    value={novoProduto.preco}
-                    onChange={(e) =>
-                      setNovoProduto({ ...novoProduto, preco: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1.5">
-                    Estoque
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    className="w-full border border-purple-200 rounded-xl px-4 py-2.5 text-sm text-purple-900
-                      focus:outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400 transition"
-                    value={novoProduto.estoque}
-                    onChange={(e) =>
-                      setNovoProduto({
-                        ...novoProduto,
-                        estoque: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              {/* Modal Footer */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-purple-50">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 text-sm text-purple-500 bg-purple-50 hover:bg-purple-100 rounded-xl font-medium transition"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={salvando}
-                  className="px-5 py-2.5 text-sm text-white bg-violet-600 hover:bg-violet-500
-                    rounded-xl font-semibold disabled:opacity-50 transition shadow-md shadow-violet-500/20"
-                >
-                  {salvando
-                    ? "Salvando..."
-                    : produtoEditandoId
-                      ? "Atualizar Produto"
-                      : "Salvar Produto"}
-                </button>
-              </div>
-            </form>
+                ) : produtosFiltrados.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" style={{ padding: "40px", textAlign: "center", fontSize: "13px", color: "#c8a0b4" }}>
+                      {termoBusca ? "Nenhum produto encontrado com esse nome." : "Nenhum produto cadastrado no momento."}
+                    </td>
+                  </tr>
+                ) : (
+                  produtosFiltrados.map((produto, idx) => (
+                    <tr
+                      key={produto.id}
+                      style={{
+                        borderBottom: idx < produtosFiltrados.length - 1 ? "1px solid #fdf0f6" : "none",
+                        transition: "background 0.12s",
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = "#fdf7fa"}
+                      onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                    >
+                      <td style={{ padding: "14px 20px", fontSize: "13px", fontWeight: 500, color: "#3d1025", whiteSpace: "nowrap" }}>
+                        {produto.nome}
+                      </td>
+                      <td style={{ padding: "14px 20px", fontSize: "13px", color: "#c8a0b4", whiteSpace: "nowrap" }}>
+                        {produto.categoria}
+                      </td>
+                      <td style={{ padding: "14px 20px", fontSize: "13px", fontWeight: 500, color: "#7a2a50", whiteSpace: "nowrap" }}>
+                        {Number(produto.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      </td>
+                      <td style={{ padding: "14px 20px", whiteSpace: "nowrap" }}>
+                        <span style={{
+                          display: "inline-block",
+                          padding: "3px 10px",
+                          borderRadius: "20px",
+                          fontSize: "11px",
+                          fontWeight: 500,
+                          background: produto.estoque > 10 ? "rgba(76,175,133,0.1)" : "rgba(220,160,60,0.1)",
+                          color: produto.estoque > 10 ? "#2d7a5a" : "#9a6010",
+                        }}>
+                          {produto.estoque} un
+                        </span>
+                      </td>
+                      <td style={{ padding: "14px 20px", textAlign: "right", whiteSpace: "nowrap" }}>
+                        <button
+                          onClick={() => handleAbrirModalEditar(produto)}
+                          style={{ fontSize: "13px", fontWeight: 500, color: "#b74d7f", background: "none", border: "none", cursor: "pointer", marginRight: "16px", fontFamily: "'Outfit', sans-serif", transition: "color 0.15s" }}
+                          onMouseEnter={(e) => e.currentTarget.style.color = "#7a2a50"}
+                          onMouseLeave={(e) => e.currentTarget.style.color = "#b74d7f"}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          onClick={() => handleExcluirProduto(produto.id)}
+                          style={{ fontSize: "13px", fontWeight: 500, color: "#e07a9a", background: "none", border: "none", cursor: "pointer", fontFamily: "'Outfit', sans-serif", transition: "color 0.15s" }}
+                          onMouseEnter={(e) => e.currentTarget.style.color = "#b74d7f"}
+                          onMouseLeave={(e) => e.currentTarget.style.color = "#e07a9a"}
+                        >
+                          Excluir
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
-    </div>
+        </main>
+
+        {/* Modal */}
+        {isModalOpen && (
+          <div style={{
+            position: "fixed", inset: 0,
+            background: "rgba(61,16,37,0.25)",
+            backdropFilter: "blur(4px)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            zIndex: 50,
+          }}>
+            <div style={{
+              background: "#fff",
+              borderRadius: "16px",
+              border: "1px solid #f0dae7",
+              width: "100%",
+              maxWidth: "420px",
+              margin: "0 16px",
+              boxShadow: "0 20px 60px rgba(183,77,127,0.12)",
+            }}>
+              {/* Modal header */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 18px", borderBottom: "1px solid #f0dae7" }}>
+                <div>
+                  <p style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.18em", color: "#b74d7f", textTransform: "uppercase", opacity: 0.7, marginBottom: "4px" }}>
+                    {produtoEditandoId ? "Editar" : "Novo"}
+                  </p>
+                  <h2 style={{ fontSize: "16px", fontWeight: 600, color: "#3d1025", margin: 0 }}>
+                    {produtoEditandoId ? "Editar Produto" : "Cadastrar Produto"}
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "#c8a0b4", padding: "4px", transition: "color 0.15s" }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = "#b74d7f"}
+                  onMouseLeave={(e) => e.currentTarget.style.color = "#c8a0b4"}
+                >
+                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Modal form */}
+              <form onSubmit={handleSalvarProduto} style={{ padding: "22px 24px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+
+                  <div>
+                    <label style={labelStyle}>Nome do Produto</label>
+                    <input
+                      type="text"
+                      required
+                      style={inputStyle}
+                      value={novoProduto.nome}
+                      onChange={(e) => setNovoProduto({ ...novoProduto, nome: e.target.value })}
+                      onFocus={(e) => { e.target.style.border = "1px solid #b74d7f"; e.target.style.boxShadow = "0 0 0 3px rgba(183,77,127,0.08)"; }}
+                      onBlur={(e) => { e.target.style.border = "1px solid #f0dae7"; e.target.style.boxShadow = "none"; }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={labelStyle}>Categoria</label>
+                    <input
+                      type="text"
+                      required
+                      style={inputStyle}
+                      value={novoProduto.categoria}
+                      onChange={(e) => setNovoProduto({ ...novoProduto, categoria: e.target.value })}
+                      onFocus={(e) => { e.target.style.border = "1px solid #b74d7f"; e.target.style.boxShadow = "0 0 0 3px rgba(183,77,127,0.08)"; }}
+                      onBlur={(e) => { e.target.style.border = "1px solid #f0dae7"; e.target.style.boxShadow = "none"; }}
+                    />
+                  </div>
+
+                  <div style={{ display: "flex", gap: "12px" }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={labelStyle}>Preço (R$)</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        required
+                        style={inputStyle}
+                        value={novoProduto.preco}
+                        onChange={(e) => setNovoProduto({ ...novoProduto, preco: e.target.value })}
+                        onFocus={(e) => { e.target.style.border = "1px solid #b74d7f"; e.target.style.boxShadow = "0 0 0 3px rgba(183,77,127,0.08)"; }}
+                        onBlur={(e) => { e.target.style.border = "1px solid #f0dae7"; e.target.style.boxShadow = "none"; }}
+                      />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={labelStyle}>Estoque</label>
+                      <input
+                        type="number"
+                        min="0"
+                        required
+                        style={inputStyle}
+                        value={novoProduto.estoque}
+                        onChange={(e) => setNovoProduto({ ...novoProduto, estoque: e.target.value })}
+                        onFocus={(e) => { e.target.style.border = "1px solid #b74d7f"; e.target.style.boxShadow = "0 0 0 3px rgba(183,77,127,0.08)"; }}
+                        onBlur={(e) => { e.target.style.border = "1px solid #f0dae7"; e.target.style.boxShadow = "none"; }}
+                      />
+                    </div>
+                  </div>
+
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "20px", marginTop: "4px", borderTop: "1px solid #fdf0f6" }}>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    style={{
+                      padding: "9px 16px",
+                      fontSize: "13px",
+                      fontWeight: 500,
+                      color: "#9c6e82",
+                      background: "#fdf7fa",
+                      border: "1px solid #f0dae7",
+                      borderRadius: "10px",
+                      fontFamily: "'Outfit', sans-serif",
+                      cursor: "pointer",
+                      transition: "all 0.15s",
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = "#fce8f2"}
+                    onMouseLeave={(e) => e.currentTarget.style.background = "#fdf7fa"}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={salvando}
+                    style={{
+                      padding: "9px 18px",
+                      fontSize: "13px",
+                      fontWeight: 500,
+                      color: "#fff",
+                      background: salvando ? "#c8a0b4" : "#b74d7f",
+                      border: "none",
+                      borderRadius: "10px",
+                      fontFamily: "'Outfit', sans-serif",
+                      cursor: salvando ? "not-allowed" : "pointer",
+                      transition: "background 0.15s",
+                    }}
+                    onMouseEnter={(e) => { if (!salvando) e.currentTarget.style.background = "#a03d6e"; }}
+                    onMouseLeave={(e) => { if (!salvando) e.currentTarget.style.background = "#b74d7f"; }}
+                  >
+                    {salvando ? "Salvando..." : produtoEditandoId ? "Atualizar Produto" : "Salvar Produto"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    </>
   );
 }
